@@ -1,0 +1,37 @@
+# Ubuntu Touch community ports build through this shared CI configuration.
+#
+# The pipeline itself lives in the shared build tools, so this file includes
+# it and pins the branch of the tools that is used.
+#
+# See: https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools
+include:
+  - https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools/-/raw/main/gsi-port-ci.yml
+
+variables:
+  ADAPTATION_TOOLS_BRANCH: main
+
+# The shared template still points its "flashable" job at the 20.04 channel,
+# so the job is overridden here to produce a noble (24.04) flashable image.
+#
+# The channel has to match "deviceinfo_ubuntu_touch_release" in ./deviceinfo.
+flashable:
+  stage: deploy
+  script:
+    - apt update
+    - apt install -y git img2simg jq sudo wget xz-utils
+    - >-
+      git clone -b $ADAPTATION_TOOLS_BRANCH
+      https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools.git
+      build
+    - DEVICE="$(source deviceinfo && echo $deviceinfo_codename)"
+    - ./build/fetch-and-prepare-latest-ota.sh "24.04-2.x/arm64/android9plus/daily" "$DEVICE" ota
+    - mkdir -p out
+    - ./build/system-image-from-ota.sh ota/ubuntu_command out
+  artifacts:
+    paths:
+      - out/boot.img
+      - out/init_boot.img
+      - out/vendor_boot.img
+      - out/system.img
+      - out/dtbo.img
+  when: manual

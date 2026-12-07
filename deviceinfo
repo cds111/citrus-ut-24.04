@@ -1,0 +1,90 @@
+##########
+# Xiaomi Poco M3 (citrus) - Ubuntu Touch 24.04 (noble) community port
+#
+# Base port (16.04/xenial, Halium 10):
+#   https://gitlab.com/ubports/porting/community-ports/android10/xiaomi-poco-m3/xiaomi-citrus
+# Build tooling:
+#   https://gitlab.com/ubports/porting/community-ports/halium-generic-adaptation-build-tools
+##########
+
+# Basic device information
+deviceinfo_name="Xiaomi Poco M3"
+deviceinfo_manufacturer="Xiaomi"
+deviceinfo_codename="citrus"
+deviceinfo_arch="aarch64"
+
+# Halium generation and Ubuntu Touch release
+# 24.04-2.x is the current stable noble channel (24.04-2.2);
+# use "24.04-1.x" to build against the previous noble branch.
+deviceinfo_halium_version="10"
+deviceinfo_ubuntu_touch_release="24.04-2.x"
+
+##########
+# Kernel
+##########
+deviceinfo_kernel_source="https://gitlab.com/ubports/community-ports/android10/xiaomi-poco-m3/kernel-xiaomi-sm6115.git"
+deviceinfo_kernel_source_branch="halium-10.0"
+deviceinfo_kernel_defconfig="vendor/citrus-perf_defconfig"
+deviceinfo_kernel_cmdline="console=ttyMSM0,115200n8 earlycon=msm_geni_serial,0x4a90000 androidboot.hardware=qcom androidboot.console=ttyMSM0 androidboot.memcg=1 lpm_levels.sleep_disabled=1 video=vfb:640x400,bpp=32,memsize=3072000 msm_rtb.filter=0x237 service_locator.enable=1 swiotlb=2048 loop.max_part=7 buildvariant=user console=tty0 systempart=/dev/mapper/system"
+deviceinfo_kernel_clang_compile="true"
+
+##########
+# Boot image layout (taken from the stock Poco M3 boot.img)
+##########
+deviceinfo_flash_pagesize="4096"
+deviceinfo_flash_offset_base="0x00000000"
+deviceinfo_flash_offset_kernel="0x00008000"
+deviceinfo_flash_offset_ramdisk="0x01000000"
+deviceinfo_flash_offset_second="0x00f00000"
+deviceinfo_flash_offset_tags="0x00000100"
+deviceinfo_flash_offset_dtb="0x01f00000"
+deviceinfo_bootimg_qcdt="false"
+deviceinfo_bootimg_header_version="2"
+deviceinfo_bootimg_os_version="10"
+deviceinfo_bootimg_os_patch_level="2021-01"
+deviceinfo_bootimg_prebuilt_dtb="xiaomi-citrus.dtb"
+deviceinfo_bootimg_partition_size="134217728"
+deviceinfo_prebuilt_dtbo="dtbo.img"
+
+# The boot ramdisk is downloaded by the build tools: the "dynparts" variant is
+# the one matching the Android 10 dynamic partition layout of this device.
+
+##########
+# Recovery
+#
+# The unified UBports recovery is used, so the ramdisk has to come from the
+# generic_arm64 CI job matching our Halium generation (10.0), not from the
+# default (halium-14.0) one.
+##########
+deviceinfo_has_recovery_partition="true"
+deviceinfo_recovery_partition_size="134217728"
+deviceinfo_use_unified_recovery="true"
+deviceinfo_unified_recovery_ui_density="xxhdpi"
+deviceinfo_prebuilt_recovery_ramdisk_source="https://ci.ubports.com/job/UBportsCommunityPortsJenkinsCI/job/ubports%2Fporting%2Fcommunity-ports%2Fjenkins-ci%2Fgeneric_arm64/job/halium-10.0/lastSuccessfulBuild/artifact/ramdisk-recovery.img"
+
+##########
+# Rootfs / system partition
+##########
+deviceinfo_rootfs_image_sector_size="4096"
+# Maximum size of the generated rootfs.img. It has to fit into the "system"
+# logical partition of the stock super image (see README, "Probing the device").
+deviceinfo_system_partition_size="3000M"
+# Ubuntu Touch 20.04 and later use the overlaystore-based rootfs.
+deviceinfo_use_overlaystore="true"
+
+##########
+# Super image
+#
+# The Poco M3 uses Android 10 dynamic partitions, so the Ubuntu Touch rootfs
+# replaces the "system" logical partition inside super.img.
+# deviceinfo_super_partition_size must be the exact size of the super
+# partition on the device: read it with "fastboot getvar super_partition_size"
+# and paste the value here (bytes). An empty value disables super image
+# generation, the stock super.img can then be flashed unchanged.
+##########
+deviceinfo_super_partition_size=""
+deviceinfo_super_partition_group="ubuntu"
+deviceinfo_super_metadata_size="65536"
+deviceinfo_super_metadata_slots="2"
+# Leave empty to use every dynamic partition found in the stock directory.
+deviceinfo_super_stock_partitions=""

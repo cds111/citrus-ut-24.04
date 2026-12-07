@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Device specific fixes that have to be applied before the Android container
+# is started by lxc-android-config.
+#
+# Qualcomm (SM6115) specifics for the Poco M3:
+#  * the property service has to be up before anything else is touched
+#  * the chipset exposes a second WLAN interface that NetworkManager must not
+#    try to manage
+
+# Wait for the property system to be up.
+while [ ! -e /dev/socket/property_service ]; do sleep 0.1; done
+
+# ignore second Wi-Fi interface in NetworkManager
+nmcli device set wlan1 managed false || true

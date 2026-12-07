@@ -1,0 +1,6 @@
+# repowerd (brightness and power management of the session).
+#
+# The Android lights HAL is present but does not work correctly with
+# repowerd on this device, so the sysfs backend is used instead.
+# Android lights HAL is present, but does not work correctly with repowerd
+env REPOWERD_BACKLIGHT_BACKEND=sysfs

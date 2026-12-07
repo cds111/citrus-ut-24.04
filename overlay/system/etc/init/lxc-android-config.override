@@ -1,0 +1,22 @@
+# Starts lxc-android-config only after the Android container is set up.
+#
+# The pre-start block mounts the systemd cgroup hierarchy inside the
+# container (Halium 10 runs the cgroup-lite/systemd hybrid) and waits for
+# /vendor, which carries the proprietary blobs of the Android 10 vendor.
+# start lxc-android-config after mount-android finished
+start on (cgmanager-ready
+   and started cgroup-lite
+   and mounted-android)
+
+pre-start script
+    if [ ! -d /sys/fs/cgroup/systemd ]; then
+        mkdir -p /sys/fs/cgroup/systemd
+        mount -t cgroup cgroup /sys/fs/cgroup/systemd -o name=systemd
+    fi
+    umount -l /sys/fs/cgroup/schedtune || true
+
+    while ! mountpoint -q -- /vendor
+    do
+        sleep 1
+    done
+end script

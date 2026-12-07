@@ -1,0 +1,19 @@
+# Device description for the Ubuntu Touch session (Lomiri).
+#
+# GridUnit and the list of orientations have to match the physical screen of
+# the Poco M3 (1080x2400, 20:9).
+citrus:
+  Vendor: Xiaomi
+  Names:
+    - Xiaomi Poco M3
+    - Poco M3
+    - citrus
+  PrettyName: Xiaomi Poco M3
+  DeviceType: phone
+  GridUnit: 21
+  SupportedOrientations:
+    - Portrait
+    - Landscape
+    - InvertedLandscape
+  MirAndroidPlatformClientEglFlush:
+    - "!/usr/bin/unity8,!/usr/bin/lomiri,all"

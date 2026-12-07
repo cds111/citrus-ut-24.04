@@ -1,0 +1,11 @@
+# Build tools (cloned by build.sh / the CI pipeline)
+build/
+# Local build output
+out/
+workdir/
+# Downloaded toolchains and sources
+downloads/
+tmp/
+# Editor / OS noise
+*.swp
+.DS_Store
